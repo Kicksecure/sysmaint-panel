@@ -1,4 +1,4 @@
-#!/usr/bin/python3 -su
+#!/usr/bin/python3 -Bsu
 
 # Copyright (C) 2024 - 2025 ENCRYPTED SUPPORT LLC <adrelanos@kicksecure.com>
 ## See the file COPYING for copying conditions.
@@ -18,7 +18,6 @@ from PyQt5.QtWidgets import (
     QPushButton,
     QLabel,
     QVBoxLayout,
-    QHBoxLayout,
     QGridLayout,
     QGroupBox,
     QWidget,
@@ -36,6 +35,8 @@ from sysmaint_panel.wronguser_ui import Ui_WrongUserDialog
 from sysmaint_panel.uninstall_ui import Ui_UninstallDialog
 from sysmaint_panel.managepasswords_ui import Ui_ManagePasswordsDialog
 from sysmaint_panel.searchlogs_ui import Ui_SearchLogsDialog
+
+from guimessages.check_display import exit_if_no_gui
 
 # Honor sigterm
 import signal
@@ -1000,6 +1001,7 @@ class MainWindow(QMainWindow):
 
 
 def main():
+    exit_if_no_gui()
     app = QApplication(sys.argv)
     app.setDesktopFileName("sysmaint-panel")
 
