@@ -10,6 +10,8 @@ import grp
 from pathlib import Path
 import tempfile
 
+from kernel_cmdline.kernel_cmdline_lib import get_kernel_param
+
 from PyQt5.QtCore import Qt, pyqtSignal, QEvent, QTimer
 from PyQt5.QtWidgets import (
     QApplication,
@@ -550,7 +552,7 @@ class MainWindow(QMainWindow):
 
         # ---
 
-        if "rd.live.image" in kernel_cmdline:
+        if get_kernel_param("rd.live.image") == True:
             self.installation_group_box = QGroupBox("Installation")
             self.installation_group_box_layout = QGridLayout()
             self.installation_group_box_layout.setColumnStretch(0, 1)
@@ -671,7 +673,7 @@ class MainWindow(QMainWindow):
             self.set_system_keymap_button = self.make_button(
                 self.sagbl_info, "Set System Keymap", self.set_system_keymap
             )
-        if not "boot-role=sysmaint" in kernel_cmdline:
+        if get_kernel_param("boot-role") != "sysmaint":
             self.lxqt_config_button = self.make_button(
                 self.sagbl_info, "LXQt Configuration", self.lxqt_config
             )
@@ -1010,7 +1012,7 @@ def main():
     sudo_owning_group = grp.getgrgid(sudo_owning_gid)[0]
     if sudo_owning_group == "sysmaint":
         if not os.access("/usr/bin/sudo", os.X_OK):
-            if "boot-role=sysmaint" in kernel_cmdline:
+            if get_kernel_param("boot-role") == "sysmaint":
                 wuwin = WrongUserDialog()
                 wuwin.show()
             else:
@@ -1018,7 +1020,7 @@ def main():
                 npwin.show()
             sys.exit(app.exec_())
 
-    if "remove-sysmaint" in kernel_cmdline:
+    if get_kernel_param("remove-sysmaint") == True:
         window = UninstallDialog()
     else:
         window = MainWindow()
@@ -1050,9 +1052,6 @@ if "XDG_CURRENT_DESKTOP" in os.environ:
 default_shell = "/bin/bash"
 if "SHELL" in os.environ:
     default_shell = os.environ["SHELL"]
-
-with open("/proc/cmdline", "r") as kernel_cmdline_file:
-    kernel_cmdline = kernel_cmdline_file.read()
 
 if __name__ == "__main__":
     main()
